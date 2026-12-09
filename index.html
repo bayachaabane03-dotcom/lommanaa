@@ -6,10 +6,8 @@
   <title>فضاء المناشير والمراسلات | مدرسة لمانع</title>
   <meta name="theme-color" content="#132f50" />
   <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;فضاء مدرسة لمانع&quot;,&quot;short_name&quot;:&quot;مدرسة لمانع&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#f3f6fa&quot;,&quot;theme_color&quot;:&quot;#132f50&quot;}" />
-  <script src="https://jsdelivr.net"></script>
   <style>
-    @import url('https://googleapis.com');
-    :root { font-family: 'Cairo', sans-serif; color: #17263c; background: #f3f6fa; }
+    :root { font-family: Tahoma, Arial, sans-serif; color: #17263c; background: #f3f6fa; }
     * { box-sizing: border-box; }
     body { margin: 0; }
     button, input, textarea, select { font: inherit; }
@@ -18,7 +16,7 @@
     .brand-mark { width: 58px; height: 58px; border-radius: 18px; background: #e8f1fb; color: #17365d; display: grid; place-items: center; font-size: 30px; font-weight: 800; margin: 0 auto 15px; }
     .brand-mark.small { width: 42px; height: 42px; margin: 0; font-size: 22px; border-radius: 13px; background: #fff; }
     .eyebrow { color: #64809d; font-size: 12px; margin: 0 0 5px; }
-    .login-card h1 { font-size: 23px; margin: 4px 0; }
+    .login-card h1 { font-size: 22px; margin: 4px 0; }
     .muted, .tiny { color: #8291a4; font-size: 13px; }
     .tiny { margin-top: 16px; }
     .login-card form { display: grid; text-align: right; gap: 9px; margin-top: 22px; }
@@ -38,7 +36,7 @@
     .logout { background: #24496e; border: 0; color: #fff; border-radius: 8px; padding: 10px; cursor: pointer; }
     .content { flex: 1; padding: 30px clamp(16px, 4vw, 50px); max-width: 1100px; margin: 0 auto; width: 100%; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
-    header h1 { margin: 0; font-size: 28px; }
+    header h1 { margin: 0; font-size: 26px; }
     .user-pill { background: #e4f5ec; color: #16834c; padding: 8px 13px; border-radius: 20px; font-size: 12px; }
     .panel, .item { background: #fff; border: 1px solid #e5ebf2; border-radius: 16px; padding: 22px; margin-bottom: 22px; box-shadow: 0 4px 18px rgba(32,61,91,.04); }
     .panel h2, .section-heading h2 { font-size: 18px; margin: 0 0 14px; }
@@ -63,7 +61,7 @@
       .side-brand { grid-column: 1/-1; padding: 4px 6px 8px; }
       .side-bottom { grid-column: 1/-1; margin: 0; display: flex; align-items: center; justify-content: space-between; }
       .content { padding: 20px 14px; }
-      header h1 { font-size: 22px; }
+      header h1 { font-size: 21px; }
     }
   </style>
 </head>
@@ -74,9 +72,8 @@
     const SUPABASE_KEY = "sb_publishable_O3AfJLq-7asX-htklk9Ivg_jZcnqzMM";
     const ADMIN_EMAIL = "bayachaabane03@gmail.com";
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const app = document.querySelector("#app");
-    let currentUser = null;
+    let session = JSON.parse(localStorage.getItem("lommanaa_session") || "null");
     let activeTab = "notices";
 
     function esc(s = "") {
@@ -85,6 +82,12 @@
 
     function formatUserDisplay(email = "") {
       return email.endsWith("@lommanaa.tn") ? email.replace("@lommanaa.tn", "") : email;
+    }
+
+    function headers(extra = {}) {
+      const h = { "apikey": SUPABASE_KEY, "Content-Type": "application/json", ...extra };
+      if (session?.access_token) h["Authorization"] = "Bearer " + session.access_token;
+      return h;
     }
 
     function loginView(message = "") {
@@ -112,18 +115,31 @@
         let idInput = f.get("loginId").trim();
         if (!idInput.includes("@")) idInput = idInput + "@lommanaa.tn";
 
-        const { error } = await sb.auth.signInWithPassword({ email: idInput, password: f.get("password") });
-        if (error) loginView("تعذر تسجيل الدخول. تأكد من رقم الهاتف/البريد وكلمة المرور.");
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email: idInput, password: f.get("password") })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error_description || "خطأ في الدخول");
+          session = data;
+          localStorage.setItem("lommanaa_session", JSON.stringify(session));
+          shell();
+        } catch (err) {
+          loginView("تعذر تسجيل الدخول. تأكد من رقم الهاتف/البريد وكلمة المرور.");
+        }
       });
     }
 
     function shell() {
-      const isAdmin = currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const userEmail = session?.user?.email || "";
+      const isAdmin = userEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       app.innerHTML = `<div class="layout"><aside class="sidebar">
         <div class="side-brand"><div class="brand-mark small">م</div><div><b>مدرسة لمانع</b><small>${isAdmin ? "حساب المدير" : "فضاء المدرس"}</small></div></div>
         <button class="nav ${activeTab === "notices" ? "active" : ""}" data-tab="notices">▤　المناشير</button>
         <button class="nav ${activeTab === "correspondence" ? "active" : ""}" data-tab="correspondence">✉　المراسلات</button>
-        <div class="side-bottom"><span>${esc(formatUserDisplay(currentUser.email))}</span><button id="logout" class="logout">تسجيل الخروج</button></div>
+        <div class="side-bottom"><span>${esc(formatUserDisplay(userEmail))}</span><button id="logout" class="logout">تسجيل الخروج</button></div>
       </aside><main class="content">
         <header>
           <div><p class="eyebrow">فضاء التواصل الإداري والتربوي</p><h1>${activeTab === "notices" ? "المناشير الإدارية" : "المراسلات والمطالب"}</h1></div>
@@ -132,21 +148,16 @@
         <section id="workspace"></section>
       </main></div>`;
 
-      document.querySelector("#logout").onclick = () => sb.auth.signOut();
+      document.querySelector("#logout").onclick = () => {
+        localStorage.removeItem("lommanaa_session");
+        session = null;
+        loginView();
+      };
       document.querySelectorAll(".nav").forEach(b => b.onclick = () => { activeTab = b.dataset.tab; shell(); });
       loadContent();
     }
 
     function loadContent() {
-      const isAdmin = currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const userEmail = session?.user?.email || "";
+      const isAdmin = userEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const workspace = document.querySelector("#workspace");
-
-      if (activeTab === "notices") {
-        workspace.innerHTML = `${isAdmin ? `<section class="panel"><h2>نشر منشور جديد</h2>
-          <form id="notice-form" class="publish-form">
-            <input name="title" required placeholder="عنوان المنشور أو المذكرة">
-            <textarea name="body" required placeholder="محتوى المنشور..."></textarea>
-            <label class="file-label">إرفاق ملف PDF أو صورة (اختياري)<input name="file" type="file" accept="application/pdf,image/*"></label>
-            <button class="primary" type="submit">نشر المنشور</button>
-          </form></section>` : ""}
-          <div class="section-heading"><h2>آخر المناشير</h2><span class="muted">المناشير المنشورة للمدرسة</span></div>
