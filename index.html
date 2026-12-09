@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فضاء المناشير والمراسلات | مدرسة لمانع</title>
+  <meta name="theme-color" content="#132f50" />
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;فضاء مدرسة لمانع&quot;,&quot;short_name&quot;:&quot;مدرسة لمانع&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#f3f6fa&quot;,&quot;theme_color&quot;:&quot;#132f50&quot;}" />
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    @import url('https://googleapis.com');
+    :root { font-family: 'Cairo', sans-serif; color: #17263c; background: #f3f6fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, textarea, select { font: inherit; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 22px; background: linear-gradient(135deg, #102b4c, #24598a); }
+    .login-card { width: min(100%, 440px); background: #fff; border-radius: 22px; padding: 34px; box-shadow: 0 20px 60px rgba(7,27,51,.24); text-align: center; }
+    .brand-mark { width: 58px; height: 58px; border-radius: 18px; background: #e8f1fb; color: #17365d; display: grid; place-items: center; font-size: 30px; font-weight: 800; margin: 0 auto 15px; }
+    .brand-mark.small { width: 42px; height: 42px; margin: 0; font-size: 22px; border-radius: 13px; background: #fff; }
+    .eyebrow { color: #64809d; font-size: 12px; margin: 0 0 5px; }
+    .login-card h1 { font-size: 23px; margin: 4px 0; }
+    .muted, .tiny { color: #8291a4; font-size: 13px; }
+    .tiny { margin-top: 16px; }
+    .login-card form { display: grid; text-align: right; gap: 9px; margin-top: 22px; }
+    .login-card label { font-size: 13px; font-weight: 700; }
+    input, textarea, select { width: 100%; padding: 12px 14px; border: 1px solid #dce4ed; border-radius: 10px; background: #fff; outline: none; }
+    input:focus, textarea:focus { border-color: #3978b8; }
+    .primary { background: #173f69; color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .primary:disabled { opacity: .6; }
+    .error { color: #b42318; background: #fff0ee; padding: 10px; border-radius: 9px; font-size: 13px; }
+    .layout { min-height: 100vh; display: flex; }
+    .sidebar { width: 255px; background: #132f50; color: #fff; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .side-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; }
+    .side-brand small { display: block; color: #a9bfd6; font-size: 11px; }
+    .nav { background: transparent; border: 0; color: #d5e2ef; text-align: right; padding: 13px; border-radius: 10px; cursor: pointer; }
+    .nav.active, .nav:hover { background: #254b72; color: #fff; }
+    .side-bottom { margin-top: auto; display: grid; gap: 12px; color: #b6c8da; font-size: 12px; padding: 10px; overflow-wrap: anywhere; }
+    .logout { background: #24496e; border: 0; color: #fff; border-radius: 8px; padding: 10px; cursor: pointer; }
+    .content { flex: 1; padding: 30px clamp(16px, 4vw, 50px); max-width: 1100px; margin: 0 auto; width: 100%; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+    header h1 { margin: 0; font-size: 28px; }
+    .user-pill { background: #e4f5ec; color: #16834c; padding: 8px 13px; border-radius: 20px; font-size: 12px; }
+    .panel, .item { background: #fff; border: 1px solid #e5ebf2; border-radius: 16px; padding: 22px; margin-bottom: 22px; box-shadow: 0 4px 18px rgba(32,61,91,.04); }
+    .panel h2, .section-heading h2 { font-size: 18px; margin: 0 0 14px; }
+    .publish-form { display: grid; gap: 11px; }
+    .publish-form textarea { min-height: 95px; resize: vertical; }
+    .file-label { font-size: 13px; color: #52657a; }
+    .file-label input { display: block; margin-top: 6px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 14px; }
+    .items { display: grid; gap: 14px; }
+    .item { margin: 0; }
+    .item-top { display: flex; justify-content: space-between; color: #8392a3; font-size: 12px; }
+    .tag { background: #eaf2fb; color: #245b8e; border-radius: 20px; padding: 4px 10px; }
+    .item h3 { margin: 12px 0 6px; font-size: 18px; }
+    .item p { white-space: pre-wrap; line-height: 1.8; color: #52657a; }
+    .file-link { display: inline-block; margin-top: 8px; color: #1b68a7; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .read-btn { display: block; margin-top: 14px; border: 1px solid #d6e2ef; background: #f6f9fc; color: #245b8e; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .read-btn:disabled { color: #16834c; background: #e8f7ef; border-color: #bce5cf; }
+    .empty { padding: 28px; text-align: center; color: #8392a3; background: #fff; border-radius: 14px; }
+    @media (max-width: 700px) {
+      .layout { display: block; }
+      .sidebar { width: 100%; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+      .side-brand { grid-column: 1/-1; padding: 4px 6px 8px; }
+      .side-bottom { grid-column: 1/-1; margin: 0; display: flex; align-items: center; justify-content: space-between; }
+      .content { padding: 20px 14px; }
+      header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_O3AfJLq-7asX-htklk9Ivg_jZcnqzMM";
+    const ADMIN_EMAIL = "bayachaabane03@gmail.com";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const app = document.querySelector("#app");
+    let currentUser = null;
+    let activeTab = "notices";
+
+    function esc(s = "") {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function formatUserDisplay(email = "") {
+      return email.endsWith("@lommanaa.tn") ? email.replace("@lommanaa.tn", "") : email;
+    }
+
+    function loginView(message = "") {
+      app.innerHTML = `<main class="login-wrap"><section class="login-card">
+        <div class="brand-mark">م</div>
+        <p class="eyebrow">المدرسة الابتدائية لمانع</p>
+        <h1>فضاء المناشير والمراسلات</h1>
+        <p class="muted">فضاء التواصل الإداري والتربوي</p>
+        ${message ? `<p class="error">${esc(message)}</p>` : ""}
+        <form id="login-form">
+          <label>رقم الهاتف (للمدرسين) أو البريد الإلكتروني</label>
+          <input name="loginId" type="text" required placeholder="مثال: 98123456">
+          <label>كلمة المرور</label>
+          <input name="password" type="password" required placeholder="••••••••">
+          <button class="primary" type="submit">تسجيل الدخول</button>
+        </form>
+        <p class="tiny">الدخول مخصص لمدير المدرسة والمدرسين المسجلين فقط.</p>
+      </section></main>`;
+
+      document.querySelector("#login-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const btn = e.currentTarget.querySelector("button");
+        btn.disabled = true; btn.textContent = "جارٍ التحقق...";
+        let idInput = f.get("loginId").trim();
+        if (!idInput.includes("@")) idInput = idInput + "@lommanaa.tn";
+
+        const { error } = await sb.auth.signInWithPassword({ email: idInput, password: f.get("password") });
+        if (error) loginView("تعذر تسجيل الدخول. تأكد من رقم الهاتف/البريد وكلمة المرور.");
+      });
+    }
+
+    function shell() {
+      const isAdmin = currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      app.innerHTML = `<div class="layout"><aside class="sidebar">
+        <div class="side-brand"><div class="brand-mark small">م</div><div><b>مدرسة لمانع</b><small>${isAdmin ? "حساب المدير" : "فضاء المدرس"}</small></div></div>
+        <button class="nav ${activeTab === "notices" ? "active" : ""}" data-tab="notices">▤　المناشير</button>
+        <button class="nav ${activeTab === "correspondence" ? "active" : ""}" data-tab="correspondence">✉　المراسلات</button>
+        <div class="side-bottom"><span>${esc(formatUserDisplay(currentUser.email))}</span><button id="logout" class="logout">تسجيل الخروج</button></div>
+      </aside><main class="content">
+        <header>
+          <div><p class="eyebrow">فضاء التواصل الإداري والتربوي</p><h1>${activeTab === "notices" ? "المناشير الإدارية" : "المراسلات والمطالب"}</h1></div>
+          <div class="user-pill">● متصل</div>
+        </header>
+        <section id="workspace"></section>
+      </main></div>`;
+
+      document.querySelector("#logout").onclick = () => sb.auth.signOut();
+      document.querySelectorAll(".nav").forEach(b => b.onclick = () => { activeTab = b.dataset.tab; shell(); });
+      loadContent();
+    }
+
+    function loadContent() {
+      const isAdmin = currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const workspace = document.querySelector("#workspace");
+
+      if (activeTab === "notices") {
+        workspace.innerHTML = `${isAdmin ? `<section class="panel"><h2>نشر منشور جديد</h2>
+          <form id="notice-form" class="publish-form">
+            <input name="title" required placeholder="عنوان المنشور أو المذكرة">
+            <textarea name="body" required placeholder="محتوى المنشور..."></textarea>
+            <label class="file-label">إرفاق ملف PDF أو صورة (اختياري)<input name="file" type="file" accept="application/pdf,image/*"></label>
+            <button class="primary" type="submit">نشر المنشور</button>
+          </form></section>` : ""}
+          <div class="section-heading"><h2>آخر المناشير</h2><span class="muted">المناشير المنشورة للمدرسة</span></div>
